@@ -25,9 +25,20 @@
                         <span>Peserta: <strong class="text-gray-700">{{ $session->attempts->count() }}</strong></span>
                     </div>
                 </div>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium {{ $session->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">
-                    {{ $session->is_active ? 'Aktif' : 'Selesai' }}
-                </span>
+                <div class="flex flex-col items-end gap-1.5">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-medium {{ $session->is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600' }}">
+                        {{ $session->is_active ? 'Aktif' : 'Selesai' }}
+                    </span>
+                    @if($session->is_active)
+                        <span class="text-xs text-gray-400 flex items-center gap-1" x-data="{ countdown: 10, init() { setInterval(() => { this.countdown--; if (this.countdown <= 0) window.location.reload(); }, 1000); } }">
+                            <svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                            </svg>
+                            Refresh <span x-text="countdown"></span>s
+                        </span>
+                    @endif
+                </div>
             </div>
         </div>
 
