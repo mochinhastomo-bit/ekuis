@@ -124,6 +124,38 @@ class QuizController extends Controller
         return view('dosen.quizzes.session-results', compact('quiz', 'session'));
     }
 
+    public function sessionResultsJson(Quiz $quiz, QuizSession $session)
+    {
+        $this->authorizeQuiz($quiz);
+        abort_unless($session->quiz_id === $quiz->id, 404);
+
+        $session->load(['attempts.mahasiswa']);
+
+        $attempts = $session->attempts->sortByDesc('score')->values()->map(fn ($a) => [
+            'id' => $a->id,
+            'name' => $a->mahasiswa->name,
+            'nim' => $a->mahasiswa->nim,
+            'score' => $a->score,
+            'total_questions' => $a->total_questions,
+            'score_percentage' => $a->scorePercentage(),
+            'started_at' => $a->started_at?->format('d M Y H:i'),
+            'completed_at' => $a->completed_at?->format('d M Y H:i'),
+            'result_url' => route('quiz.result', $a),
+            'delete_url' => route('quizzes.sessions.attempts.destroy', [$quiz, $session, $a]),
+        ]);
+
+        $selesai = $session->attempts->whereNotNull('completed_at')->count();
+        $belumSelesai = $session->attempts->whereNull('completed_at')->count();
+
+        return response()->json([
+            'is_active' => $session->is_active,
+            'total' => $session->attempts->count(),
+            'selesai' => $selesai,
+            'belum_selesai' => $belumSelesai,
+            'attempts' => $attempts,
+        ]);
+    }
+
     public function deleteAttempt(Quiz $quiz, QuizSession $session, QuizAttempt $attempt)
     {
         $this->authorizeQuiz($quiz);
