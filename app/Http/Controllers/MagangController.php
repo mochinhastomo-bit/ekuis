@@ -77,25 +77,13 @@ class MagangController extends Controller
 
         $absensi = $query->get();
 
-        // Ringkasan per peserta untuk bulan ini
-        $ringkasan = MagangAbsensi::with('peserta')
-            ->whereYear('tanggal', $tahun)
-            ->whereMonth('tanggal', $bulan)
-            ->get()
-            ->groupBy('magang_peserta_id')
-            ->map(fn($rows) => [
-                'nama'    => $rows->first()->peserta->nama ?? '-',
-                'hadir'   => $rows->count(),
-                'lengkap' => $rows->filter(fn($r) => $r->jam_masuk && $r->jam_pulang)->count(),
-            ]);
-
         $bulanList = collect(range(1, 12))->mapWithKeys(fn($m) => [
             $m => Carbon::create($tahun, $m)->locale('id')->monthName,
         ]);
 
         return view('magang.rekap', compact(
             'absensi', 'pesertaList', 'pesertaId',
-            'bulan', 'tahun', 'bulanList', 'ringkasan'
+            'bulan', 'tahun', 'bulanList'
         ));
     }
 
