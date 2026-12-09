@@ -10,6 +10,10 @@
             .badge-print { border: 1px solid #ccc; border-radius: 4px; padding: 1px 4px; }
         }
         .print-header { display: none; }
+        .foto-thumb { width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; }
+        .foto-btn { width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.375rem; overflow: hidden; cursor: pointer; border: 1px solid #e5e7eb; background: none; padding: 0; }
+        .foto-btn:hover { border-color: #60a5fa; }
+        .foto-placeholder { width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 0.375rem; background: #f3f4f6; display: flex; align-items: center; justify-content: center; color: #d1d5db; font-size: 0.75rem; }
     </style>
 
     <div class="space-y-5" x-data="{ modalImg: null }">
@@ -130,20 +134,18 @@
                             <td class="px-4 py-2.5 no-print">
                                 <div class="flex items-center justify-center gap-1.5">
                                     @if($ab->foto_masuk)
-                                        <button type="button" @click="modalImg = '{{ asset('storage/' . $ab->foto_masuk) }}'" title="Foto Masuk"
-                                            class="shrink-0 rounded-md overflow-hidden border border-gray-200 hover:border-blue-400 transition cursor-pointer">
-                                            <img src="{{ asset('storage/' . $ab->foto_masuk) }}" alt="Masuk" class="w-9 h-9 object-cover">
+                                        <button type="button" @click="modalImg = '{{ asset('storage/' . $ab->foto_masuk) }}'" title="Foto Masuk" class="foto-btn">
+                                            <img src="{{ asset('storage/' . $ab->foto_masuk) }}" alt="Masuk" class="foto-thumb">
                                         </button>
                                     @else
-                                        <span class="w-9 h-9 rounded-md bg-gray-100 flex items-center justify-center text-gray-300 text-xs shrink-0">M</span>
+                                        <span class="foto-placeholder">M</span>
                                     @endif
                                     @if($ab->foto_pulang)
-                                        <button type="button" @click="modalImg = '{{ asset('storage/' . $ab->foto_pulang) }}'" title="Foto Pulang"
-                                            class="shrink-0 rounded-md overflow-hidden border border-gray-200 hover:border-blue-400 transition cursor-pointer">
-                                            <img src="{{ asset('storage/' . $ab->foto_pulang) }}" alt="Pulang" class="w-9 h-9 object-cover">
+                                        <button type="button" @click="modalImg = '{{ asset('storage/' . $ab->foto_pulang) }}'" title="Foto Pulang" class="foto-btn">
+                                            <img src="{{ asset('storage/' . $ab->foto_pulang) }}" alt="Pulang" class="foto-thumb">
                                         </button>
                                     @else
-                                        <span class="w-9 h-9 rounded-md bg-gray-100 flex items-center justify-center text-gray-300 text-xs shrink-0">P</span>
+                                        <span class="foto-placeholder">P</span>
                                     @endif
                                 </div>
                             </td>
