@@ -10,7 +10,7 @@
 
     <header class="bg-blue-900 text-white px-4 py-3 flex items-center justify-between">
         <div>
-            <p class="text-xs text-blue-300">SMK Muhammadiyah · UMG</p>
+            <p class="text-xs text-blue-300">SMK Manbaul Ulum Kebomas · UMG</p>
             <p class="font-semibold text-sm">Absen Prakerin</p>
         </div>
         <div class="text-right text-xs text-blue-200" id="jam-live">--:--</div>
@@ -97,30 +97,71 @@
                     </div>
                 </div>
 
-                @if($absensi->jam_masuk && $absensi->jam_pulang)
+                @if($absensi->tipe !== 'biasa')
+                <div class="mb-4 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-700 text-center">
+                    @if($absensi->tipe === 'masuk_saja')
+                        Hari ini hanya masuk (siang ke sekolah)
+                    @else
+                        Hari ini hanya pulang (pagi ujian sekolah)
+                    @endif
+                </div>
+                @endif
+
+                @if($absensi->status === 'lengkap')
                     <div class="bg-green-50 border border-green-200 rounded-xl px-4 py-3 text-center">
                         <p class="text-sm font-semibold text-green-700">Absensi hari ini sudah lengkap</p>
                         @if($absensi->kegiatan)
                         <p class="text-xs text-green-600 mt-1 line-clamp-2">{{ $absensi->kegiatan }}</p>
                         @endif
+                        @if($absensi->foto)
+                        <img src="{{ asset('storage/' . $absensi->foto) }}" alt="Foto absensi" class="mt-3 mx-auto max-h-40 rounded-lg border border-green-200">
+                        @endif
                     </div>
                 @elseif(!$absensi->jam_masuk)
-                    {{-- Belum masuk, bisa masuk saja --}}
-                    <form method="POST" action="{{ route('magang.absen.masuk') }}">
+                    {{-- Belum masuk --}}
+                    <form method="POST" action="{{ route('magang.absen.masuk') }}" enctype="multipart/form-data"
+                          x-data="{ preview: null, masukSaja: false }" class="space-y-3">
                         @csrf
+                        <div>
+                            <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
+                            <input type="file" name="foto" accept="image/*" capture="environment" required
+                                @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                                class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
+                            @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                            <img x-show="preview" :src="preview" class="mt-2 max-h-40 rounded-lg border border-gray-200">
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="masuk_saja" value="1" x-model="masukSaja"
+                                class="rounded border-gray-300 text-amber-500 focus:ring-amber-400">
+                            <span class="text-xs text-gray-600">Hari ini hanya masuk (siang ke sekolah)</span>
+                        </label>
+                        <div x-show="masukSaja" x-transition>
+                            <label class="text-xs font-medium text-gray-600 block mb-1.5">Kegiatan hari ini</label>
+                            <textarea name="kegiatan" rows="2" maxlength="1000" placeholder="Tuliskan kegiatan..."
+                                class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"></textarea>
+                        </div>
                         <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-xl transition text-sm">
                             Absen Masuk Sekarang
                         </button>
                     </form>
                 @elseif(!$absensi->jam_pulang)
                     {{-- Sudah masuk, perlu pulang + kegiatan --}}
-                    <form method="POST" action="{{ route('magang.absen.pulang') }}" class="space-y-3">
+                    <form method="POST" action="{{ route('magang.absen.pulang') }}" enctype="multipart/form-data"
+                          x-data="{ preview: null }" class="space-y-3">
                         @csrf
                         <div>
                             <label class="text-xs font-medium text-gray-600 block mb-1.5">Kegiatan hari ini <span class="text-red-400">*</span></label>
                             <textarea name="kegiatan" rows="3" required maxlength="1000" placeholder="Tuliskan kegiatan yang kamu lakukan hari ini..."
                                 class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none @error('kegiatan') border-red-400 @enderror">{{ old('kegiatan') }}</textarea>
                             @error('kegiatan')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
+                            <input type="file" name="foto" accept="image/*" capture="environment" required
+                                @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                                class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
+                            @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                            <img x-show="preview" :src="preview" class="mt-2 max-h-40 rounded-lg border border-gray-200">
                         </div>
                         <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl transition text-sm">
                             Absen Pulang Sekarang
@@ -145,8 +186,27 @@
                     </div>
 
                     <div x-show="mode === 'masuk'" x-transition>
-                        <form method="POST" action="{{ route('magang.absen.masuk') }}">
+                        <form method="POST" action="{{ route('magang.absen.masuk') }}" enctype="multipart/form-data"
+                              x-data="{ preview: null, masukSaja: false }" class="space-y-3">
                             @csrf
+                            <div>
+                                <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
+                                <input type="file" name="foto" accept="image/*" capture="environment" required
+                                    @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                                    class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
+                                @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                                <img x-show="preview" :src="preview" class="mt-2 max-h-40 rounded-lg border border-gray-200">
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="masuk_saja" value="1" x-model="masukSaja"
+                                    class="rounded border-gray-300 text-amber-500 focus:ring-amber-400">
+                                <span class="text-xs text-gray-600">Hari ini hanya masuk (siang ke sekolah)</span>
+                            </label>
+                            <div x-show="masukSaja" x-transition>
+                                <label class="text-xs font-medium text-gray-600 block mb-1.5">Kegiatan hari ini</label>
+                                <textarea name="kegiatan" rows="2" maxlength="1000" placeholder="Tuliskan kegiatan..."
+                                    class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"></textarea>
+                            </div>
                             <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-xl transition text-sm">
                                 Konfirmasi Absen Masuk
                             </button>
@@ -154,13 +214,27 @@
                     </div>
 
                     <div x-show="mode === 'pulang'" x-transition>
-                        <form method="POST" action="{{ route('magang.absen.pulang') }}" class="space-y-3">
+                        <form method="POST" action="{{ route('magang.absen.pulang') }}" enctype="multipart/form-data"
+                              x-data="{ preview: null, pulangSaja: false }" class="space-y-3">
                             @csrf
                             <div>
                                 <label class="text-xs font-medium text-gray-600 block mb-1.5">Kegiatan hari ini <span class="text-red-400">*</span></label>
                                 <textarea name="kegiatan" rows="3" required maxlength="1000" placeholder="Tuliskan kegiatan hari ini..."
                                     class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"></textarea>
                             </div>
+                            <div>
+                                <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
+                                <input type="file" name="foto" accept="image/*" capture="environment" required
+                                    @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                                    class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
+                                @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                                <img x-show="preview" :src="preview" class="mt-2 max-h-40 rounded-lg border border-gray-200">
+                            </div>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="pulang_saja" value="1" x-model="pulangSaja"
+                                    class="rounded border-gray-300 text-amber-500 focus:ring-amber-400">
+                                <span class="text-xs text-gray-600">Hari ini hanya pulang (pagi ujian sekolah)</span>
+                            </label>
                             <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl transition text-sm">
                                 Konfirmasi Absen Pulang
                             </button>

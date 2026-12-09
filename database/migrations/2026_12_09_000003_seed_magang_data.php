@@ -40,7 +40,7 @@ return new class extends Migration
 
         foreach ($peserta as $p) {
             DB::table('magang_peserta')->insertOrIgnore(array_merge($p, [
-                'sekolah'    => 'SMK Muhammadiyah',
+                'sekolah'    => 'SMK Manbaul Ulum Kebomas',
                 'aktif'      => true,
                 'created_at' => $now,
                 'updated_at' => $now,

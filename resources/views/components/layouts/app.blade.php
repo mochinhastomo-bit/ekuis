@@ -11,6 +11,9 @@
     @php
         $mahasiswa = session('mahasiswa_id') ? \App\Models\Mahasiswa::find(session('mahasiswa_id')) : null;
         $isDosen = auth()->check();
+        $role = auth()->user()?->role;
+        $isGuru = $role === 'guru';
+        $homeRoute = $isGuru ? route('magang.dashboard') : ($isDosen ? route('dashboard') : ($mahasiswa ? route('mahasiswa.dashboard') : '/'));
     @endphp
 
     <nav class="bg-blue-900 shadow-lg">
@@ -23,13 +26,15 @@
                             <path d="M25 48V78C25 78 42 95 60 95C78 95 95 78 95 78V48" stroke="currentColor" stroke-width="4" fill="none"/>
                             <line x1="110" y1="40" x2="110" y2="85" stroke="currentColor" stroke-width="4"/>
                         </svg>
-                        <a href="{{ $isDosen ? route('dashboard') : ($mahasiswa ? route('mahasiswa.dashboard') : '/') }}" class="text-base sm:text-xl font-bold text-white">Mochin-Kuis</a>
+                        <a href="{{ $homeRoute }}" class="text-base sm:text-xl font-bold text-white">Mochin-Kuis</a>
                     </div>
                     @if($isDosen)
                     <nav class="hidden sm:flex items-center gap-1 text-sm">
+                        @if(!$isGuru)
                         <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('dashboard') ? 'bg-white/15 text-white' : '' }}">Kuis</a>
                         <a href="{{ route('mahasiswa.index') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('mahasiswa.*') ? 'bg-white/15 text-white' : '' }}">Mahasiswa</a>
                         <a href="{{ route('master-data.index') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('master-data.*') ? 'bg-white/15 text-white' : '' }}">Master Data</a>
+                        @endif
                         <a href="{{ route('magang.dashboard') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('magang.*') ? 'bg-white/15 text-white' : '' }}">Magang</a>
                     </nav>
                     @endif
@@ -38,7 +43,7 @@
                     @if($isDosen)
                         <span class="text-xs sm:text-sm text-blue-200 hidden sm:inline">
                             {{ auth()->user()->name }}
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/15 text-white ml-1">Dosen</span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-white/15 text-white ml-1">{{ $isGuru ? 'Guru' : 'Dosen' }}</span>
                         </span>
                     @elseif($mahasiswa)
                         <span class="text-xs sm:text-sm text-blue-200 hidden sm:inline">
@@ -65,9 +70,11 @@
     @if($isDosen)
     <nav class="sm:hidden bg-white border-b border-gray-200 shadow-sm">
         <div class="flex justify-around text-xs font-medium">
+            @if(!$isGuru)
             <a href="{{ route('dashboard') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('dashboard') || request()->routeIs('quizzes.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Kuis</a>
             <a href="{{ route('mahasiswa.index') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('mahasiswa.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Mahasiswa</a>
             <a href="{{ route('master-data.index') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('master-data.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Master Data</a>
+            @endif
             <a href="{{ route('magang.dashboard') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('magang.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Magang</a>
         </div>
     </nav>

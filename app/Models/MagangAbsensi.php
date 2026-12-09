@@ -8,7 +8,7 @@ class MagangAbsensi extends Model
 {
     protected $table = 'magang_absensi';
 
-    protected $fillable = ['magang_peserta_id', 'tanggal', 'jam_masuk', 'jam_pulang', 'kegiatan'];
+    protected $fillable = ['magang_peserta_id', 'tanggal', 'jam_masuk', 'jam_pulang', 'kegiatan', 'foto', 'tipe'];
 
     protected $casts = ['tanggal' => 'date'];
 
@@ -29,6 +29,8 @@ class MagangAbsensi extends Model
     public function getStatusAttribute(): string
     {
         if ($this->jam_masuk && $this->jam_pulang) return 'lengkap';
+        if ($this->tipe === 'masuk_saja' && $this->jam_masuk) return 'lengkap';
+        if ($this->tipe === 'pulang_saja' && $this->jam_pulang) return 'lengkap';
         if ($this->jam_masuk) return 'masuk';
         if ($this->jam_pulang) return 'pulang';
         return 'kosong';

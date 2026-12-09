@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Matakuliah;
 use App\Models\Periode;
 use App\Models\Prodi;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class MasterDataController extends Controller
 {
@@ -26,7 +28,34 @@ class MasterDataController extends Controller
             'periodes' => $data['periodes'],
             'prodis' => $data['prodis'],
             'matakuliahs' => $data['matakuliahs'],
+            'gurus' => User::where('role', 'guru')->orderBy('name')->get(),
         ]);
+    }
+
+    public function storeGuru(Request $request)
+    {
+        $request->validate([
+            'name'     => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:50', 'unique:users,nim'],
+            'password' => ['required', 'string', 'min:6'],
+        ]);
+
+        User::create([
+            'name'     => $request->name,
+            'nim'      => $request->username,
+            'email'    => $request->username . '@guru.magang',
+            'password' => Hash::make($request->password),
+            'role'     => 'guru',
+        ]);
+
+        return back()->with('success', 'Akun Guru Pembimbing berhasil dibuat.');
+    }
+
+    public function destroyGuru(int $id)
+    {
+        $guru = User::where('role', 'guru')->findOrFail($id);
+        $guru->delete();
+        return back()->with('success', 'Akun Guru Pembimbing berhasil dihapus.');
     }
 
     public function store(Request $request, string $type)

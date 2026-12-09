@@ -38,6 +38,9 @@ class AuthController extends Controller
 
         if (Auth::attempt(['nim' => $request->nim, 'password' => $request->password])) {
             $request->session()->regenerate();
+            if (Auth::user()->role === 'guru') {
+                return redirect()->route('magang.dashboard');
+            }
             return redirect()->intended('/dashboard');
         }
 

@@ -18,10 +18,10 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Dosen Dashboard
-Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('auth')->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'role:dosen'])->name('dashboard');
 
 // Dosen
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:dosen'])->group(function () {
     // Quiz CRUD
     Route::get('/quizzes/create', [QuizController::class, 'create'])->name('quizzes.create');
     Route::post('/quizzes', [QuizController::class, 'store'])->name('quizzes.store');
@@ -53,6 +53,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/master-data', [MasterDataController::class, 'index'])->name('master-data.index');
     Route::post('/master-data/{type}', [MasterDataController::class, 'store'])->name('master-data.store');
     Route::delete('/master-data/{type}/{id}', [MasterDataController::class, 'destroy'])->name('master-data.destroy');
+
+    // Guru Pembimbing
+    Route::post('/guru-pembimbing', [MasterDataController::class, 'storeGuru'])->name('guru.store');
+    Route::delete('/guru-pembimbing/{id}', [MasterDataController::class, 'destroyGuru'])->name('guru.destroy');
 
     // Mahasiswa
     Route::get('/mahasiswa', [MahasiswaController::class, 'index'])->name('mahasiswa.index');

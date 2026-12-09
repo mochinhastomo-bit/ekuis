@@ -7,6 +7,7 @@ use App\Models\MagangPeserta;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class MagangController extends Controller
 {
@@ -61,13 +62,13 @@ class MagangController extends Controller
         $pesertaList = MagangPeserta::where('aktif', true)->orderBy('nama')->get();
         $today       = today();
 
-        $bulan      = (int) $request->get('bulan', $today->month);
+        $bulan      = $request->get('bulan') !== null && $request->get('bulan') !== '' ? (int) $request->get('bulan') : null;
         $tahun      = (int) $request->get('tahun', $today->year);
         $pesertaId  = $request->get('peserta_id');
 
         $query = MagangAbsensi::with('peserta')
             ->whereYear('tanggal', $tahun)
-            ->whereMonth('tanggal', $bulan)
+            ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan))
             ->orderBy('tanggal')
             ->orderBy('magang_peserta_id');
 
@@ -127,6 +128,12 @@ class MagangController extends Controller
         $verified = session('magang_verified');
         if (!$verified) return redirect()->route('magang.absen');
 
+        $request->validate([
+            'foto'        => ['required', 'image', 'max:3072'],
+            'masuk_saja'  => ['nullable', 'boolean'],
+            'kegiatan'    => ['nullable', 'string', 'max:1000'],
+        ]);
+
         $today = today();
 
         $absensi = MagangAbsensi::firstOrCreate(
@@ -138,7 +145,17 @@ class MagangController extends Controller
             return back()->with('error', 'Sudah absen masuk hari ini.');
         }
 
-        $absensi->update(['jam_masuk' => now()->format('H:i:s')]);
+        $data = [
+            'jam_masuk'  => now()->format('H:i:s'),
+            'foto_masuk' => $request->file('foto')->store('magang', 'public'),
+        ];
+
+        if ($request->boolean('masuk_saja')) {
+            $data['tipe'] = 'masuk_saja';
+            $data['kegiatan'] = $request->kegiatan;
+        }
+
+        $absensi->update($data);
 
         return back()->with('success', 'Absen masuk berhasil pukul ' . now()->format('H:i') . '.');
     }
@@ -148,7 +165,11 @@ class MagangController extends Controller
         $verified = session('magang_verified');
         if (!$verified) return redirect()->route('magang.absen');
 
-        $request->validate(['kegiatan' => 'required|string|max:1000']);
+        $request->validate([
+            'kegiatan'     => 'required|string|max:1000',
+            'foto'         => ['required', 'image', 'max:3072'],
+            'pulang_saja'  => ['nullable', 'boolean'],
+        ]);
 
         $absensi = MagangAbsensi::where('magang_peserta_id', $verified['id'])
             ->whereDate('tanggal', today())
@@ -166,10 +187,21 @@ class MagangController extends Controller
             return back()->with('error', 'Sudah absen pulang hari ini.');
         }
 
-        $absensi->update([
-            'jam_pulang' => now()->format('H:i:s'),
-            'kegiatan'   => $request->kegiatan,
-        ]);
+        if ($absensi->foto) {
+            Storage::disk('public')->delete($absensi->foto);
+        }
+
+        $data = [
+            'jam_pulang'  => now()->format('H:i:s'),
+            'kegiatan'    => $request->kegiatan,
+            'foto'        => $request->file('foto')->store('magang', 'public'),
+        ];
+
+        if ($request->boolean('pulang_saja')) {
+            $data['tipe'] = 'pulang_saja';
+        }
+
+        $absensi->update($data);
 
         return back()->with('success', 'Absen pulang berhasil pukul ' . now()->format('H:i') . '.');
     }
