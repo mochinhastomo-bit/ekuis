@@ -87,10 +87,8 @@
                             <th class="px-4 py-3 text-left">Tanggal</th>
                             @if(!$pesertaId)
                             <th class="px-4 py-3 text-left">Nama</th>
-                            <th class="px-4 py-3 text-left hidden sm:table-cell">Departemen</th>
                             @endif
-                            <th class="px-4 py-3 text-center">Masuk</th>
-                            <th class="px-4 py-3 text-center">Pulang</th>
+                            <th class="px-4 py-3 text-center">Jam</th>
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-left">Kegiatan</th>
                             <th class="px-4 py-3 text-center no-print">Foto</th>
@@ -106,13 +104,13 @@
                                 {{ $ab->tanggal->translatedFormat('d M Y') }}
                             </td>
                             @if(!$pesertaId)
-                            <td class="px-4 py-2.5 font-medium text-gray-800">{{ $ab->peserta->nama ?? '-' }}</td>
-                            <td class="px-4 py-2.5 text-gray-500 hidden sm:table-cell">{{ $ab->peserta->departemen ?? '-' }}</td>
-                            @endif
-                            <td class="px-4 py-2.5 text-center text-gray-700 font-mono text-xs">
-                                {{ $ab->jam_masuk ? substr($ab->jam_masuk, 0, 5) : '—' }}
+                            <td class="px-4 py-2.5">
+                                <p class="font-medium text-gray-800">{{ $ab->peserta->nama ?? '-' }}</p>
+                                <p class="text-xs text-gray-400">{{ $ab->peserta->departemen ?? '-' }}</p>
                             </td>
-                            <td class="px-4 py-2.5 text-center text-gray-700 font-mono text-xs">
+                            @endif
+                            <td class="px-4 py-2.5 text-center text-gray-700 font-mono text-xs leading-relaxed">
+                                {{ $ab->jam_masuk ? substr($ab->jam_masuk, 0, 5) : '—' }}<br>
                                 {{ $ab->jam_pulang ? substr($ab->jam_pulang, 0, 5) : '—' }}
                             </td>
                             <td class="px-4 py-2.5 text-center">
