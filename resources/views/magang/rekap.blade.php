@@ -95,7 +95,9 @@
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-left">Kegiatan</th>
                             <th class="px-4 py-3 text-center no-print">Foto</th>
+                            @if(auth()->user()?->role === 'dosen')
                             <th class="px-4 py-3 text-center no-print">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
@@ -149,6 +151,7 @@
                                     @endif
                                 </div>
                             </td>
+                            @if(auth()->user()?->role === 'dosen')
                             <td class="px-4 py-2.5 text-center no-print">
                                 <form method="POST" action="{{ route('magang.absensi.destroy', $ab) }}"
                                       onsubmit="return confirm('Hapus absensi {{ $ab->peserta->nama ?? '' }} tanggal {{ $ab->tanggal->format('d/m/Y') }}?')">
@@ -159,6 +162,7 @@
                                     </button>
                                 </form>
                             </td>
+                            @endif
                         </tr>
                         @empty
                         <tr>
