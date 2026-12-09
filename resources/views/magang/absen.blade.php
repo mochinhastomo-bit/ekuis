@@ -137,7 +137,7 @@
                         @csrf
                         <div>
                             <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
-                            <input type="file" name="foto" accept="image/*" capture="environment" required
+                            <input type="file" name="foto" accept="image/*" required
                                 @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
                                 class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
                             @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
@@ -170,7 +170,7 @@
                         </div>
                         <div>
                             <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
-                            <input type="file" name="foto" accept="image/*" capture="environment" required
+                            <input type="file" name="foto" accept="image/*" required
                                 @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
                                 class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
                             @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
@@ -204,7 +204,7 @@
                             @csrf
                             <div>
                                 <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
-                                <input type="file" name="foto" accept="image/*" capture="environment" required
+                                <input type="file" name="foto" accept="image/*" required
                                     @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
                                     class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
                                 @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
@@ -237,7 +237,7 @@
                             </div>
                             <div>
                                 <label class="text-xs font-medium text-gray-600 block mb-1.5">Foto <span class="text-red-400">*</span></label>
-                                <input type="file" name="foto" accept="image/*" capture="environment" required
+                                <input type="file" name="foto" accept="image/*" required
                                     @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
                                     class="w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200">
                                 @error('foto')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
