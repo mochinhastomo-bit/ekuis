@@ -122,6 +122,56 @@ class MagangController extends Controller
         ));
     }
 
+    public function rekapExport(Request $request)
+    {
+        $today      = today();
+        $bulan      = $request->get('bulan') !== null && $request->get('bulan') !== '' ? (int) $request->get('bulan') : null;
+        $tahun      = (int) $request->get('tahun', $today->year);
+        $pesertaId  = $request->get('peserta_id');
+
+        $query = MagangAbsensi::with('peserta')
+            ->whereYear('tanggal', $tahun)
+            ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan))
+            ->orderByDesc('tanggal')
+            ->orderBy('magang_peserta_id');
+
+        if ($pesertaId) {
+            $query->where('magang_peserta_id', $pesertaId);
+        }
+
+        $absensi = $query->get();
+
+        $bulanNama = $bulan ? Carbon::create($tahun, $bulan)->locale('id')->monthName : 'Semua';
+        $filename  = "rekap-magang-{$bulanNama}-{$tahun}.csv";
+
+        $headers = [
+            'Content-Type'        => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($absensi) {
+            $out = fopen('php://output', 'w');
+            fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fputcsv($out, ['Tanggal', 'Nama', 'Departemen', 'Jam Masuk', 'Jam Pulang', 'Status', 'Kegiatan']);
+
+            foreach ($absensi as $ab) {
+                fputcsv($out, [
+                    $ab->tanggal->format('d/m/Y'),
+                    $ab->peserta->nama ?? '-',
+                    $ab->peserta->departemen ?? '-',
+                    $ab->jam_masuk ? substr($ab->jam_masuk, 0, 5) : '-',
+                    $ab->jam_pulang ? substr($ab->jam_pulang, 0, 5) : '-',
+                    $ab->status === 'lengkap' ? ($ab->tipe === 'masuk_saja' ? 'Masuk Saja' : ($ab->tipe === 'pulang_saja' ? 'Pulang Saja' : 'Lengkap')) : ucfirst($ab->status),
+                    $ab->kegiatan ?? '-',
+                ]);
+            }
+
+            fclose($out);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
     // ── Absen publik ───────────────────────────────────────────────────────
 
     public function absenForm()
