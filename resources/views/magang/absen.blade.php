@@ -12,6 +12,8 @@
         .foto-file-btn svg { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
         .foto-file-btn.has-file { border-color: #22c55e; background: #f0fdf4; color: #16a34a; }
         .foto-preview { margin-top: 0.5rem; max-height: 10rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; }
+        .pin-box { width: 3.5rem; height: 3.5rem; text-align: center; font-size: 1.5rem; font-weight: 700; border: 2px solid #d1d5db; border-radius: 0.75rem; background: #f9fafb; outline: none; }
+        .pin-box:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); background: #fff; }
     </style>
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col">
@@ -60,12 +62,34 @@
                     @error('peserta_id')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
                 </div>
 
-                <div>
+                <div x-data="{
+                    digits: ['','','',''],
+                    focus(i) { $nextTick(() => $refs['d'+i]?.focus()) },
+                    handle(i, e) {
+                        let v = e.target.value.replace(/\D/g,'');
+                        if (v.length > 1) {
+                            v.split('').forEach((c, j) => { if (i+j < 4) this.digits[i+j] = c; });
+                            this.focus(Math.min(i + v.length, 3));
+                        } else {
+                            this.digits[i] = v;
+                            if (v && i < 3) this.focus(i+1);
+                        }
+                        e.target.value = this.digits[i];
+                    },
+                    back(i, e) {
+                        if (e.key === 'Backspace' && !this.digits[i] && i > 0) this.focus(i-1);
+                    },
+                    get pin() { return this.digits.join(''); }
+                }">
                     <label class="text-xs font-medium text-gray-600 block mb-1.5">PIN</label>
-                    <input type="password" name="pin" inputmode="numeric" maxlength="10" required
-                        placeholder="••••"
-                        class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm text-center tracking-widest focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('pin') border-red-400 @enderror">
-                    @error('pin')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
+                    <input type="hidden" name="pin" :value="pin">
+                    <div class="flex justify-center gap-3">
+                        <input type="password" inputmode="numeric" maxlength="4" x-ref="d0" @input="handle(0,$event)" @keydown="back(0,$event)" @focus="$event.target.select()" class="pin-box">
+                        <input type="password" inputmode="numeric" maxlength="1" x-ref="d1" @input="handle(1,$event)" @keydown="back(1,$event)" @focus="$event.target.select()" class="pin-box">
+                        <input type="password" inputmode="numeric" maxlength="1" x-ref="d2" @input="handle(2,$event)" @keydown="back(2,$event)" @focus="$event.target.select()" class="pin-box">
+                        <input type="password" inputmode="numeric" maxlength="1" x-ref="d3" @input="handle(3,$event)" @keydown="back(3,$event)" @focus="$event.target.select()" class="pin-box">
+                    </div>
+                    @error('pin')<p class="text-xs text-red-500 mt-1 text-center">{{ $message }}</p>@enderror
                 </div>
 
                 <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl transition text-sm">
