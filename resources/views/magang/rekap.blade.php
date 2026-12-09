@@ -101,7 +101,6 @@
                             <th class="px-4 py-3 text-left">Nama</th>
                             @endif
                             <th class="px-4 py-3 text-center">Jam</th>
-                            <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-left">Kegiatan</th>
                             <th class="px-4 py-3 text-center no-print">Foto</th>
                             @if(auth()->user()?->role === 'dosen')
@@ -112,8 +111,17 @@
                     <tbody class="divide-y divide-gray-50">
                         @forelse($absensi as $ab)
                         <tr class="hover:bg-gray-50 transition">
-                            <td class="px-4 py-2.5 text-gray-700 whitespace-nowrap">
-                                {{ $ab->tanggal->translatedFormat('d M Y') }}
+                            <td class="px-4 py-2.5 whitespace-nowrap">
+                                <p class="text-gray-700">{{ $ab->tanggal->translatedFormat('d M Y') }}</p>
+                                @if($ab->status === 'lengkap')
+                                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 badge-print">
+                                        {{ $ab->tipe === 'masuk_saja' ? 'Masuk Saja' : ($ab->tipe === 'pulang_saja' ? 'Pulang Saja' : 'Lengkap') }}
+                                    </span>
+                                @elseif($ab->status === 'masuk')
+                                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700 badge-print">Masuk</span>
+                                @elseif($ab->status === 'pulang')
+                                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 badge-print">Pulang</span>
+                                @endif
                             </td>
                             @if(!$pesertaId)
                             <td class="px-4 py-2.5">
@@ -124,17 +132,6 @@
                             <td class="px-4 py-2.5 text-center text-gray-700 font-mono text-xs leading-relaxed">
                                 {{ $ab->jam_masuk ? substr($ab->jam_masuk, 0, 5) : '—' }}<br>
                                 {{ $ab->jam_pulang ? substr($ab->jam_pulang, 0, 5) : '—' }}
-                            </td>
-                            <td class="px-4 py-2.5 text-center">
-                                @if($ab->status === 'lengkap')
-                                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 badge-print">
-                                        {{ $ab->tipe === 'masuk_saja' ? 'Masuk Saja' : ($ab->tipe === 'pulang_saja' ? 'Pulang Saja' : 'Lengkap') }}
-                                    </span>
-                                @elseif($ab->status === 'masuk')
-                                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700 badge-print">Masuk</span>
-                                @elseif($ab->status === 'pulang')
-                                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 badge-print">Pulang</span>
-                                @endif
                             </td>
                             <td class="px-4 py-2.5 text-gray-500 text-xs">
                                 {{ $ab->kegiatan ?? '—' }}
