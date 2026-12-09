@@ -22,11 +22,6 @@
                 <p class="text-2xl font-bold text-green-600 mt-1">{{ $hadirHariIni }}</p>
                 <p class="text-xs text-gray-400 mt-0.5">dari {{ $totalPeserta }} peserta</p>
             </div>
-            <div class="bg-white rounded-xl border border-gray-200 p-4 col-span-2 sm:col-span-1">
-                <p class="text-xs text-gray-500 font-medium">Link Absen</p>
-                <p class="text-sm font-mono text-blue-700 mt-1 truncate">/magang/absen</p>
-                <a href="{{ route('magang.absen') }}" target="_blank" class="text-xs text-blue-500 hover:underline mt-0.5 inline-block">Buka halaman →</a>
-            </div>
         </div>
 
         {{-- Status Hari Ini --}}
