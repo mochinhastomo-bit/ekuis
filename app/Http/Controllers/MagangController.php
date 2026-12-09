@@ -103,7 +103,7 @@ class MagangController extends Controller
         $query = MagangAbsensi::with('peserta')
             ->whereYear('tanggal', $tahun)
             ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan))
-            ->orderBy('tanggal')
+            ->orderByDesc('tanggal')
             ->orderBy('magang_peserta_id');
 
         if ($pesertaId) {
