@@ -178,9 +178,9 @@
         {{-- Modal Foto --}}
         <div x-show="modalImg" x-transition.opacity
              @click="modalImg = null" @keydown.escape.window="modalImg = null"
-             class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 no-print">
-            <div @click.stop class="relative max-w-2xl max-h-[85vh]">
-                <img :src="modalImg" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl">
+             class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6 no-print">
+            <div @click.stop class="relative">
+                <img :src="modalImg" class="rounded-xl shadow-2xl" style="max-width: min(90vw, 28rem); max-height: 70vh; object-fit: contain;">
                 <button @click="modalImg = null"
                     class="absolute -top-3 -right-3 w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center text-gray-500 hover:text-gray-800 transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>

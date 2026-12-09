@@ -11,6 +11,40 @@ use Illuminate\Support\Facades\Storage;
 
 class MagangController extends Controller
 {
+    private function compressAndStore($file, string $dir = 'magang'): string
+    {
+        $img = match ($file->getMimeType()) {
+            'image/png'  => imagecreatefrompng($file->getRealPath()),
+            'image/gif'  => imagecreatefromgif($file->getRealPath()),
+            'image/webp' => imagecreatefromwebp($file->getRealPath()),
+            default      => imagecreatefromjpeg($file->getRealPath()),
+        };
+
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $maxW = 1200;
+
+        if ($w > $maxW) {
+            $newH = (int) ($h * $maxW / $w);
+            $resized = imagecreatetruecolor($maxW, $newH);
+            imagecopyresampled($resized, $img, 0, 0, 0, 0, $maxW, $newH, $w, $h);
+            imagedestroy($img);
+            $img = $resized;
+        }
+
+        $name = $dir . '/' . uniqid() . '.jpg';
+        $path = storage_path('app/public/' . $name);
+
+        if (!is_dir(dirname($path))) {
+            mkdir(dirname($path), 0755, true);
+        }
+
+        imagejpeg($img, $path, 75);
+        imagedestroy($img);
+
+        return $name;
+    }
+
     // ── Dashboard (authenticated) ──────────────────────────────────────────
 
     public function dashboard()
@@ -129,7 +163,7 @@ class MagangController extends Controller
         if (!$verified) return redirect()->route('magang.absen');
 
         $request->validate([
-            'foto'        => ['required', 'image', 'max:3072'],
+            'foto'        => ['required', 'image', 'max:5120'],
             'masuk_saja'  => ['nullable', 'boolean'],
             'kegiatan'    => ['nullable', 'string', 'max:1000'],
         ]);
@@ -147,7 +181,7 @@ class MagangController extends Controller
 
         $data = [
             'jam_masuk'  => now()->format('H:i:s'),
-            'foto_masuk' => $request->file('foto')->store('magang', 'public'),
+            'foto_masuk' => $this->compressAndStore($request->file('foto')),
         ];
 
         if ($request->boolean('masuk_saja')) {
@@ -167,7 +201,7 @@ class MagangController extends Controller
 
         $request->validate([
             'kegiatan'     => 'required|string|max:1000',
-            'foto'         => ['required', 'image', 'max:3072'],
+            'foto'         => ['required', 'image', 'max:5120'],
             'pulang_saja'  => ['nullable', 'boolean'],
         ]);
 
@@ -190,7 +224,7 @@ class MagangController extends Controller
         $data = [
             'jam_pulang'   => now()->format('H:i:s'),
             'kegiatan'     => $request->kegiatan,
-            'foto_pulang'  => $request->file('foto')->store('magang', 'public'),
+            'foto_pulang'  => $this->compressAndStore($request->file('foto')),
         ];
 
         if ($request->boolean('pulang_saja')) {
