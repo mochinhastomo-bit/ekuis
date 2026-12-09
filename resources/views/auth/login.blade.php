@@ -8,7 +8,7 @@
         <form method="POST" action="{{ route('login') }}" class="space-y-4" x-data="{ withQuiz: true }">
             @csrf
             <div>
-                <label for="nim" class="block text-sm font-medium text-gray-700 mb-1.5">NIM</label>
+                <label for="nim" class="block text-sm font-medium text-gray-700 mb-1.5">Kode</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -16,7 +16,7 @@
                         </svg>
                     </span>
                     <input type="text" name="nim" id="nim" value="{{ old('nim') }}" required autofocus
-                        placeholder="Masukkan NIM Anda"
+                        placeholder="Masukkan Kode Anda"
                         class="!pl-10 w-full rounded-xl border-gray-300 shadow-sm focus:border-blue-800 focus:ring-blue-800">
                 </div>
                 @error('nim')
