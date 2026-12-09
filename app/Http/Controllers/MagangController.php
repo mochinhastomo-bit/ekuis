@@ -187,14 +187,10 @@ class MagangController extends Controller
             return back()->with('error', 'Sudah absen pulang hari ini.');
         }
 
-        if ($absensi->foto) {
-            Storage::disk('public')->delete($absensi->foto);
-        }
-
         $data = [
-            'jam_pulang'  => now()->format('H:i:s'),
-            'kegiatan'    => $request->kegiatan,
-            'foto'        => $request->file('foto')->store('magang', 'public'),
+            'jam_pulang'   => now()->format('H:i:s'),
+            'kegiatan'     => $request->kegiatan,
+            'foto_pulang'  => $request->file('foto')->store('magang', 'public'),
         ];
 
         if ($request->boolean('pulang_saja')) {
@@ -204,6 +200,20 @@ class MagangController extends Controller
         $absensi->update($data);
 
         return back()->with('success', 'Absen pulang berhasil pukul ' . now()->format('H:i') . '.');
+    }
+
+    public function destroy(MagangAbsensi $absensi)
+    {
+        if ($absensi->foto_masuk) {
+            Storage::disk('public')->delete($absensi->foto_masuk);
+        }
+        if ($absensi->foto_pulang) {
+            Storage::disk('public')->delete($absensi->foto_pulang);
+        }
+
+        $absensi->delete();
+
+        return back()->with('success', 'Data absensi berhasil dihapus.');
     }
 
     public function absenLogout()

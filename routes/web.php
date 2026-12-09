@@ -85,4 +85,5 @@ Route::post('/magang/absen/logout', [MagangController::class, 'absenLogout'])->n
 Route::middleware('auth')->group(function () {
     Route::get('/magang', [MagangController::class, 'dashboard'])->name('magang.dashboard');
     Route::get('/magang/rekap', [MagangController::class, 'rekap'])->name('magang.rekap');
+    Route::delete('/magang/absensi/{absensi}', [MagangController::class, 'destroy'])->name('magang.absensi.destroy');
 });

@@ -12,7 +12,7 @@
         .print-header { display: none; }
     </style>
 
-    <div class="space-y-5">
+    <div class="space-y-5" x-data="{ modalImg: null }">
 
         {{-- Header + Cetak --}}
         <div class="flex items-center justify-between no-print">
@@ -91,6 +91,7 @@
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-left">Kegiatan</th>
                             <th class="px-4 py-3 text-center no-print">Foto</th>
+                            <th class="px-4 py-3 text-center no-print">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
@@ -124,21 +125,42 @@
                                 @endif
                             </td>
                             <td class="px-4 py-2.5 text-gray-500 text-xs" title="{{ $ab->kegiatan }}">
-                                {{ $ab->kegiatan ?? '—' }}
+                                {{ Str::limit($ab->kegiatan, 40) ?? '—' }}
+                            </td>
+                            <td class="px-4 py-2.5 no-print">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    @if($ab->foto_masuk)
+                                        <button type="button" @click="modalImg = '{{ asset('storage/' . $ab->foto_masuk) }}'" title="Foto Masuk"
+                                            class="shrink-0 rounded-md overflow-hidden border border-gray-200 hover:border-blue-400 transition cursor-pointer">
+                                            <img src="{{ asset('storage/' . $ab->foto_masuk) }}" alt="Masuk" class="w-9 h-9 object-cover">
+                                        </button>
+                                    @else
+                                        <span class="w-9 h-9 rounded-md bg-gray-100 flex items-center justify-center text-gray-300 text-xs shrink-0">M</span>
+                                    @endif
+                                    @if($ab->foto_pulang)
+                                        <button type="button" @click="modalImg = '{{ asset('storage/' . $ab->foto_pulang) }}'" title="Foto Pulang"
+                                            class="shrink-0 rounded-md overflow-hidden border border-gray-200 hover:border-blue-400 transition cursor-pointer">
+                                            <img src="{{ asset('storage/' . $ab->foto_pulang) }}" alt="Pulang" class="w-9 h-9 object-cover">
+                                        </button>
+                                    @else
+                                        <span class="w-9 h-9 rounded-md bg-gray-100 flex items-center justify-center text-gray-300 text-xs shrink-0">P</span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="px-4 py-2.5 text-center no-print">
-                                @if($ab->foto)
-                                    <a href="{{ asset('storage/' . $ab->foto) }}" target="_blank" class="text-blue-600 hover:text-blue-800">
-                                        <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    </a>
-                                @else
-                                    <span class="text-gray-300">—</span>
-                                @endif
+                                <form method="POST" action="{{ route('magang.absensi.destroy', $ab) }}"
+                                      onsubmit="return confirm('Hapus absensi {{ $ab->peserta->nama ?? '' }} tanggal {{ $ab->tanggal->format('d/m/Y') }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-red-400 hover:text-red-600 transition" title="Hapus">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="px-4 py-10 text-center text-gray-400 text-sm">Tidak ada data untuk filter ini.</td>
+                            <td colspan="10" class="px-4 py-10 text-center text-gray-400 text-sm">Tidak ada data untuk filter ini.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -149,6 +171,19 @@
                 {{ $absensi->count() }} record
             </div>
             @endif
+        </div>
+
+        {{-- Modal Foto --}}
+        <div x-show="modalImg" x-transition.opacity
+             @click="modalImg = null" @keydown.escape.window="modalImg = null"
+             class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 no-print">
+            <div @click.stop class="relative max-w-2xl max-h-[85vh]">
+                <img :src="modalImg" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl">
+                <button @click="modalImg = null"
+                    class="absolute -top-3 -right-3 w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center text-gray-500 hover:text-gray-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
         </div>
 
     </div>

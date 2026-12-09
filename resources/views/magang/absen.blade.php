@@ -113,8 +113,21 @@
                         @if($absensi->kegiatan)
                         <p class="text-xs text-green-600 mt-1 line-clamp-2">{{ $absensi->kegiatan }}</p>
                         @endif
-                        @if($absensi->foto)
-                        <img src="{{ asset('storage/' . $absensi->foto) }}" alt="Foto absensi" class="mt-3 mx-auto max-h-40 rounded-lg border border-green-200">
+                        @if($absensi->foto_masuk || $absensi->foto_pulang)
+                        <div class="flex justify-center gap-3 mt-3">
+                            @if($absensi->foto_masuk)
+                            <div class="text-center">
+                                <img src="{{ asset('storage/' . $absensi->foto_masuk) }}" alt="Foto masuk" class="max-h-32 rounded-lg border border-green-200">
+                                <p class="text-xs text-green-600 mt-1">Masuk</p>
+                            </div>
+                            @endif
+                            @if($absensi->foto_pulang)
+                            <div class="text-center">
+                                <img src="{{ asset('storage/' . $absensi->foto_pulang) }}" alt="Foto pulang" class="max-h-32 rounded-lg border border-green-200">
+                                <p class="text-xs text-green-600 mt-1">Pulang</p>
+                            </div>
+                            @endif
+                        </div>
                         @endif
                     </div>
                 @elseif(!$absensi->jam_masuk)

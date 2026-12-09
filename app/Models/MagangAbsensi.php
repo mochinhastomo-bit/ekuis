@@ -8,7 +8,7 @@ class MagangAbsensi extends Model
 {
     protected $table = 'magang_absensi';
 
-    protected $fillable = ['magang_peserta_id', 'tanggal', 'jam_masuk', 'jam_pulang', 'kegiatan', 'foto', 'tipe'];
+    protected $fillable = ['magang_peserta_id', 'tanggal', 'jam_masuk', 'jam_pulang', 'kegiatan', 'foto_masuk', 'foto_pulang', 'tipe'];
 
     protected $casts = ['tanggal' => 'date'];
 
