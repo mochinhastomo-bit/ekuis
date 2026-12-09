@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MagangController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\QuestionController;
@@ -68,3 +69,16 @@ Route::middleware('mahasiswa')->group(function () {
 
 // Result - accessible by both dosen and mahasiswa
 Route::get('/quiz/result/{attempt}', [QuizPlayController::class, 'result'])->name('quiz.result');
+
+// Magang - publik (absen peserta)
+Route::get('/magang/absen', [MagangController::class, 'absenForm'])->name('magang.absen');
+Route::post('/magang/absen/verify', [MagangController::class, 'absenVerify'])->name('magang.absen.verify');
+Route::post('/magang/absen/masuk', [MagangController::class, 'absenMasuk'])->name('magang.absen.masuk');
+Route::post('/magang/absen/pulang', [MagangController::class, 'absenPulang'])->name('magang.absen.pulang');
+Route::post('/magang/absen/logout', [MagangController::class, 'absenLogout'])->name('magang.absen.logout');
+
+// Magang - dosen (authenticated)
+Route::middleware('auth')->group(function () {
+    Route::get('/magang', [MagangController::class, 'dashboard'])->name('magang.dashboard');
+    Route::get('/magang/rekap', [MagangController::class, 'rekap'])->name('magang.rekap');
+});

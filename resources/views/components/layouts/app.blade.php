@@ -30,6 +30,7 @@
                         <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('dashboard') ? 'bg-white/15 text-white' : '' }}">Kuis</a>
                         <a href="{{ route('mahasiswa.index') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('mahasiswa.*') ? 'bg-white/15 text-white' : '' }}">Mahasiswa</a>
                         <a href="{{ route('master-data.index') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('master-data.*') ? 'bg-white/15 text-white' : '' }}">Master Data</a>
+                        <a href="{{ route('magang.dashboard') }}" class="px-3 py-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10 transition {{ request()->routeIs('magang.*') ? 'bg-white/15 text-white' : '' }}">Magang</a>
                     </nav>
                     @endif
                 </div>
@@ -67,6 +68,7 @@
             <a href="{{ route('dashboard') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('dashboard') || request()->routeIs('quizzes.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Kuis</a>
             <a href="{{ route('mahasiswa.index') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('mahasiswa.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Mahasiswa</a>
             <a href="{{ route('master-data.index') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('master-data.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Master Data</a>
+            <a href="{{ route('magang.dashboard') }}" class="flex-1 text-center py-2.5 {{ request()->routeIs('magang.*') ? 'text-blue-900 border-b-2 border-blue-900' : 'text-gray-500' }}">Magang</a>
         </div>
     </nav>
     @endif
@@ -76,6 +78,8 @@
     </main>
 
     {{-- Toast Notifications --}}
+    @stack('scripts')
+
     @if(session('success') || session('error') || session('info'))
     <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
