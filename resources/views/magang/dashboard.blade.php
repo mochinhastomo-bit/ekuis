@@ -11,7 +11,7 @@
         </div>
 
         {{-- Stat Cards --}}
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
             <div class="bg-white rounded-xl border border-gray-200 p-4">
                 <p class="text-xs text-gray-500 font-medium">Total Peserta</p>
                 <p class="text-2xl font-bold text-gray-900 mt-1">{{ $totalPeserta }}</p>
