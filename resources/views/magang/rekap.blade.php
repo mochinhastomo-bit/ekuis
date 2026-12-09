@@ -91,7 +91,6 @@
                             @endif
                             <th class="px-4 py-3 text-center">Masuk</th>
                             <th class="px-4 py-3 text-center">Pulang</th>
-                            <th class="px-4 py-3 text-center hidden sm:table-cell">Durasi</th>
                             <th class="px-4 py-3 text-center">Status</th>
                             <th class="px-4 py-3 text-left">Kegiatan</th>
                             <th class="px-4 py-3 text-center no-print">Foto</th>
@@ -116,9 +115,6 @@
                             <td class="px-4 py-2.5 text-center text-gray-700 font-mono text-xs">
                                 {{ $ab->jam_pulang ? substr($ab->jam_pulang, 0, 5) : '—' }}
                             </td>
-                            <td class="px-4 py-2.5 text-center text-gray-500 text-xs hidden sm:table-cell">
-                                {{ $ab->durasi ?? '—' }}
-                            </td>
                             <td class="px-4 py-2.5 text-center">
                                 @if($ab->status === 'lengkap')
                                     <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700 badge-print">
@@ -130,8 +126,8 @@
                                     <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 badge-print">Pulang</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-2.5 text-gray-500 text-xs" title="{{ $ab->kegiatan }}">
-                                {{ Str::limit($ab->kegiatan, 40) ?? '—' }}
+                            <td class="px-4 py-2.5 text-gray-500 text-xs">
+                                {{ $ab->kegiatan ?? '—' }}
                             </td>
                             <td class="px-4 py-2.5 no-print">
                                 <div class="flex items-center justify-center gap-1.5">
