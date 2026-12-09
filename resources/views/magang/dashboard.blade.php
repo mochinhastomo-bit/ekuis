@@ -57,10 +57,10 @@
                                 </div>
                             @endif
                             {{-- Thumbnail foto pulang --}}
-                            @if($ab && $ab->foto)
-                                <button @click="lightbox = '{{ asset('storage/' . $ab->foto) }}'"
+                            @if($ab && $ab->foto_pulang)
+                                <button @click="lightbox = '{{ asset('storage/' . $ab->foto_pulang) }}'"
                                     class="relative group" title="Foto Pulang">
-                                    <img src="{{ asset('storage/' . $ab->foto) }}"
+                                    <img src="{{ asset('storage/' . $ab->foto_pulang) }}"
                                         class="w-10 h-10 rounded-lg object-cover border-2 border-blue-300 hover:border-blue-500 transition">
                                     <span class="absolute -bottom-1 -right-1 text-[9px] bg-blue-500 text-white rounded px-0.5 font-bold leading-tight">P</span>
                                 </button>
@@ -98,7 +98,7 @@
             <div x-show="lightbox" x-cloak
                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
                 @click="lightbox = null" @keydown.escape.window="lightbox = null">
-                <img :src="lightbox" class="max-h-screen max-w-full rounded-xl shadow-2xl object-contain p-4">
+                <img :src="lightbox" class="rounded-xl shadow-2xl" style="max-width: min(90vw, 28rem); max-height: 70vh; object-fit: contain;">
             </div>
         </div>
 
