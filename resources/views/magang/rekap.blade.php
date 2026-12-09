@@ -55,6 +55,11 @@
                 </select>
             </div>
             <div>
+                <label class="text-xs font-medium text-gray-500 block mb-1">Tanggal</label>
+                <input type="date" name="tanggal" value="{{ $tanggal ?? '' }}"
+                    class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+            <div>
                 <label class="text-xs font-medium text-gray-500 block mb-1">Bulan</label>
                 <select name="bulan" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="" @selected(!$bulan)>Semua Bulan</option>

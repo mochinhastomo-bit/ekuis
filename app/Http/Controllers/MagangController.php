@@ -96,15 +96,21 @@ class MagangController extends Controller
         $pesertaList = MagangPeserta::where('aktif', true)->orderBy('nama')->get();
         $today       = today();
 
+        $tanggal    = $request->get('tanggal');
         $bulan      = $request->get('bulan') !== null && $request->get('bulan') !== '' ? (int) $request->get('bulan') : null;
         $tahun      = (int) $request->get('tahun', $today->year);
         $pesertaId  = $request->get('peserta_id');
 
         $query = MagangAbsensi::with('peserta')
-            ->whereYear('tanggal', $tahun)
-            ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan))
             ->orderByDesc('tanggal')
             ->orderBy('magang_peserta_id');
+
+        if ($tanggal) {
+            $query->whereDate('tanggal', $tanggal);
+        } else {
+            $query->whereYear('tanggal', $tahun)
+                  ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan));
+        }
 
         if ($pesertaId) {
             $query->where('magang_peserta_id', $pesertaId);
@@ -118,22 +124,28 @@ class MagangController extends Controller
 
         return view('magang.rekap', compact(
             'absensi', 'pesertaList', 'pesertaId',
-            'bulan', 'tahun', 'bulanList'
+            'tanggal', 'bulan', 'tahun', 'bulanList'
         ));
     }
 
     public function rekapExport(Request $request)
     {
         $today      = today();
+        $tanggal    = $request->get('tanggal');
         $bulan      = $request->get('bulan') !== null && $request->get('bulan') !== '' ? (int) $request->get('bulan') : null;
         $tahun      = (int) $request->get('tahun', $today->year);
         $pesertaId  = $request->get('peserta_id');
 
         $query = MagangAbsensi::with('peserta')
-            ->whereYear('tanggal', $tahun)
-            ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan))
             ->orderByDesc('tanggal')
             ->orderBy('magang_peserta_id');
+
+        if ($tanggal) {
+            $query->whereDate('tanggal', $tanggal);
+        } else {
+            $query->whereYear('tanggal', $tahun)
+                  ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan));
+        }
 
         if ($pesertaId) {
             $query->where('magang_peserta_id', $pesertaId);
@@ -141,8 +153,8 @@ class MagangController extends Controller
 
         $absensi = $query->get();
 
-        $bulanNama = $bulan ? Carbon::create($tahun, $bulan)->locale('id')->monthName : 'Semua';
-        $filename  = "rekap-magang-{$bulanNama}-{$tahun}.csv";
+        $fileSuffix = $tanggal ?: ($bulan ? Carbon::create($tahun, $bulan)->locale('id')->monthName . "-{$tahun}" : "Semua-{$tahun}");
+        $filename   = "rekap-magang-{$fileSuffix}.csv";
 
         $headers = [
             'Content-Type'        => 'text/csv; charset=UTF-8',
