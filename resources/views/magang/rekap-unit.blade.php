@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rekap {{ $departemen }} · Mochin-Kuis</title>
+    <title>Rekap {{ $departemen ?? 'Semua Unit' }} · Mochin-Kuis</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         @media print {
@@ -23,13 +23,25 @@
 
     <header class="bg-blue-900 text-white px-4 py-3">
         <p class="text-xs text-blue-300">SMK Manbaul Ulum Kebomas · UMG</p>
-        <p class="font-semibold text-sm">Rekap Prakerin — {{ $departemen }}</p>
+        <p class="font-semibold text-sm">Rekap Prakerin — {{ $departemen ?? 'Semua Unit' }}</p>
     </header>
 
     <main class="max-w-4xl mx-auto px-4 py-6 space-y-4" x-data="{ modalImg: null }">
 
         {{-- Filter --}}
-        <form method="GET" class="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap gap-3 items-end no-print">
+        <form method="GET" action="{{ route('magang.rekap.unit', $departemen ? ['departemen' => $departemen] : []) }}"
+              class="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap gap-3 items-end no-print"
+              x-data="{ unit: '{{ $departemen ?? '' }}' }"
+              @submit.prevent="window.location.href = '{{ url('magang/rekap-publik') }}/' + (unit || '') + '?' + new URLSearchParams(new FormData($el)).toString()">
+            <div>
+                <label class="text-xs font-medium text-gray-500 block mb-1">Unit</label>
+                <select x-model="unit" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Semua Unit</option>
+                    @foreach($deptList as $d)
+                        <option value="{{ strtolower($d) }}" @selected($departemen === $d)>{{ $d }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div>
                 <label class="text-xs font-medium text-gray-500 block mb-1">Tanggal</label>
                 <input type="date" name="tanggal" value="{{ $tanggal ?? '' }}"

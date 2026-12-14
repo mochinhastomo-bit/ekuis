@@ -184,14 +184,13 @@ class MagangController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
-    public function rekapUnit(Request $request, string $departemen)
+    public function rekapUnit(Request $request, ?string $departemen = null)
     {
-        $departemen = strtoupper($departemen);
-        $pesertaIds = MagangPeserta::where('aktif', true)
-            ->where('departemen', $departemen)
-            ->pluck('id');
+        $departemen = $departemen ? strtoupper($departemen) : null;
+        $deptList   = MagangPeserta::where('aktif', true)
+            ->distinct()->orderBy('departemen')->pluck('departemen');
 
-        if ($pesertaIds->isEmpty()) {
+        if ($departemen && !$deptList->contains($departemen)) {
             abort(404, 'Unit tidak ditemukan.');
         }
 
@@ -201,9 +200,15 @@ class MagangController extends Controller
         $tahun   = (int) $request->get('tahun', $today->year);
 
         $query = MagangAbsensi::with('peserta')
-            ->whereIn('magang_peserta_id', $pesertaIds)
+            ->whereHas('peserta', fn($q) => $q->where('aktif', true))
             ->orderByDesc('tanggal')
             ->orderBy('magang_peserta_id');
+
+        if ($departemen) {
+            $pesertaIds = MagangPeserta::where('aktif', true)
+                ->where('departemen', $departemen)->pluck('id');
+            $query->whereIn('magang_peserta_id', $pesertaIds);
+        }
 
         if ($tanggal) {
             $query->whereDate('tanggal', $tanggal);
@@ -219,7 +224,7 @@ class MagangController extends Controller
         ]);
 
         return view('magang.rekap-unit', compact(
-            'absensi', 'departemen', 'tanggal', 'bulan', 'tahun', 'bulanList'
+            'absensi', 'departemen', 'deptList', 'tanggal', 'bulan', 'tahun', 'bulanList'
         ));
     }
 
