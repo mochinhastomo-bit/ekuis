@@ -81,6 +81,7 @@ Route::post('/magang/absen/masuk', [MagangController::class, 'absenMasuk'])->nam
 Route::post('/magang/absen/pulang', [MagangController::class, 'absenPulang'])->name('magang.absen.pulang');
 Route::post('/magang/absen/logout', [MagangController::class, 'absenLogout'])->name('magang.absen.logout');
 Route::get('/magang/rekap-publik/{departemen?}', [MagangController::class, 'rekapUnit'])->name('magang.rekap.unit');
+Route::post('/magang/rekap-publik/pin', [MagangController::class, 'rekapUnitPin'])->name('magang.rekap.unit.pin');
 
 // Magang - dosen (authenticated)
 Route::middleware('auth')->group(function () {

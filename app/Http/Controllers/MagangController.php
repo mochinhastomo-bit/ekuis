@@ -184,8 +184,29 @@ class MagangController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
+    public function rekapUnitPin(Request $request)
+    {
+        $pin = $request->input('pin');
+        if ($pin === config('magang.rekap_pin')) {
+            $request->session()->put('rekap_pin_verified', true);
+            return redirect($request->input('redirect', route('magang.rekap.unit')));
+        }
+
+        return back()->with('pin_error', 'PIN salah');
+    }
+
     public function rekapUnit(Request $request, ?string $departemen = null)
     {
+        if (!$request->session()->get('rekap_pin_verified')) {
+            $deptList = MagangPeserta::where('aktif', true)
+                ->distinct()->orderBy('departemen')->pluck('departemen');
+            return view('magang.rekap-unit-pin', [
+                'departemen' => $departemen ? strtoupper($departemen) : null,
+                'deptList'   => $deptList,
+                'redirect'   => $request->fullUrl(),
+            ]);
+        }
+
         $departemen = $departemen ? strtoupper($departemen) : null;
         $deptList   = MagangPeserta::where('aktif', true)
             ->distinct()->orderBy('departemen')->pluck('departemen');
