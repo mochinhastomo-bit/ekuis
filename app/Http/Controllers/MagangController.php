@@ -220,32 +220,25 @@ class MagangController extends Controller
         $bulan   = $request->get('bulan') !== null && $request->get('bulan') !== '' ? (int) $request->get('bulan') : null;
         $tahun   = (int) $request->get('tahun', $today->year);
 
-        $query = MagangAbsensi::with('peserta')
-            ->whereHas('peserta', fn($q) => $q->where('aktif', true))
-            ->orderByDesc('tanggal')
-            ->orderBy('magang_peserta_id');
-
+        $pesertaQuery = MagangPeserta::where('aktif', true)->orderBy('nama');
         if ($departemen) {
-            $pesertaIds = MagangPeserta::where('aktif', true)
-                ->where('departemen', $departemen)->pluck('id');
-            $query->whereIn('magang_peserta_id', $pesertaIds);
+            $pesertaQuery->where('departemen', $departemen);
         }
+        $pesertaAll = $pesertaQuery->get();
 
-        if ($tanggal) {
-            $query->whereDate('tanggal', $tanggal);
-        } else {
-            $query->whereYear('tanggal', $tahun)
-                  ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan));
-        }
+        $latestIds = MagangAbsensi::whereIn('magang_peserta_id', $pesertaAll->pluck('id'))
+            ->selectRaw('MAX(id) as id')
+            ->groupBy('magang_peserta_id')
+            ->pluck('id');
 
-        $absensi = $query->get();
-
-        $bulanList = collect(range(1, 12))->mapWithKeys(fn($m) => [
-            $m => Carbon::create($tahun, $m)->locale('id')->monthName,
-        ]);
+        $absensi = MagangAbsensi::with('peserta')
+            ->whereIn('id', $latestIds)
+            ->orderByDesc('tanggal')
+            ->get()
+            ->keyBy('magang_peserta_id');
 
         return view('magang.rekap-unit', compact(
-            'absensi', 'departemen', 'deptList', 'tanggal', 'bulan', 'tahun', 'bulanList'
+            'absensi', 'pesertaAll', 'departemen', 'deptList'
         ));
     }
 
