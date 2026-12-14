@@ -80,6 +80,7 @@ Route::post('/magang/absen/verify', [MagangController::class, 'absenVerify'])->n
 Route::post('/magang/absen/masuk', [MagangController::class, 'absenMasuk'])->name('magang.absen.masuk');
 Route::post('/magang/absen/pulang', [MagangController::class, 'absenPulang'])->name('magang.absen.pulang');
 Route::post('/magang/absen/logout', [MagangController::class, 'absenLogout'])->name('magang.absen.logout');
+Route::get('/magang/rekap/{departemen}', [MagangController::class, 'rekapUnit'])->name('magang.rekap.unit');
 
 // Magang - dosen (authenticated)
 Route::middleware('auth')->group(function () {

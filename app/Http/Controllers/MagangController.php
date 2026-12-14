@@ -184,6 +184,45 @@ class MagangController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
+    public function rekapUnit(Request $request, string $departemen)
+    {
+        $departemen = strtoupper($departemen);
+        $pesertaIds = MagangPeserta::where('aktif', true)
+            ->where('departemen', $departemen)
+            ->pluck('id');
+
+        if ($pesertaIds->isEmpty()) {
+            abort(404, 'Unit tidak ditemukan.');
+        }
+
+        $today   = today();
+        $tanggal = $request->get('tanggal');
+        $bulan   = $request->get('bulan') !== null && $request->get('bulan') !== '' ? (int) $request->get('bulan') : null;
+        $tahun   = (int) $request->get('tahun', $today->year);
+
+        $query = MagangAbsensi::with('peserta')
+            ->whereIn('magang_peserta_id', $pesertaIds)
+            ->orderByDesc('tanggal')
+            ->orderBy('magang_peserta_id');
+
+        if ($tanggal) {
+            $query->whereDate('tanggal', $tanggal);
+        } else {
+            $query->whereYear('tanggal', $tahun)
+                  ->when($bulan, fn($q) => $q->whereMonth('tanggal', $bulan));
+        }
+
+        $absensi = $query->get();
+
+        $bulanList = collect(range(1, 12))->mapWithKeys(fn($m) => [
+            $m => Carbon::create($tahun, $m)->locale('id')->monthName,
+        ]);
+
+        return view('magang.rekap-unit', compact(
+            'absensi', 'departemen', 'tanggal', 'bulan', 'tahun', 'bulanList'
+        ));
+    }
+
     // ── Absen publik ───────────────────────────────────────────────────────
 
     public function absenForm()
