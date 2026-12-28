@@ -19,6 +19,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Dosen Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'role:dosen'])->name('dashboard');
+Route::get('/backup-all', [DashboardController::class, 'backupAll'])->middleware(['auth', 'role:dosen'])->name('backup.all');
 
 // Dosen
 Route::middleware(['auth', 'role:dosen'])->group(function () {
